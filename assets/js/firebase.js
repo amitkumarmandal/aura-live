@@ -225,8 +225,13 @@ export async function fetchTourData(tourId) {
 
         let activeRidersCount = 0;
         if (liveLocations && typeof liveLocations === 'object') {
-            const riders = Object.values(liveLocations);
-            activeRidersCount = riders.filter(r => r && r.is_online === true).length;
+            const seenRiderIds = new Set();
+            for (const [key, r] of Object.entries(liveLocations)) {
+                if (!r || r.is_online !== true) continue;
+                const dedupeId = String(r.member_id || key).replace(/^member_/i, '').toLowerCase();
+                if (dedupeId) seenRiderIds.add(dedupeId);
+            }
+            activeRidersCount = seenRiderIds.size;
         }
 
         let membersObj = data.members || {};
@@ -433,7 +438,8 @@ export function findMatchingMember(
         memberName: displayName,
         contact: resolvedPhone,
         role: 'MEMBER',
-        isActive: true
+        isActive: true,
+        matchedFromCloud: false
     };
 }
 
@@ -450,7 +456,8 @@ function normalizeMemberRecord(raw, nameFallback = null, phoneFallback = null) {
         memberName,
         contact,
         role,
-        isActive
+        isActive,
+        matchedFromCloud: true
     };
 }
 

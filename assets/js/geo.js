@@ -61,6 +61,21 @@ export function formatSpeed(speedMps) {
 }
 
 /**
+ * Formats compass heading in degrees and cardinal direction
+ * @param {number|null} headingDeg
+ * @returns {string}
+ */
+export function formatHeading(headingDeg) {
+    if (typeof headingDeg !== 'number' || isNaN(headingDeg) || headingDeg < 0) {
+        return '--°';
+    }
+    const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+    const normalized = ((headingDeg % 360) + 360) % 360;
+    const idx = Math.round(normalized / 45) % 8;
+    return `${Math.round(normalized)}° ${dirs[idx]}`;
+}
+
+/**
  * Evaluates GPS accuracy and returns fix status descriptor
  * @param {number|null} accuracyM
  * @returns {{label: string, className: string, badgeBg: string}}
@@ -69,28 +84,28 @@ export function evaluateAccuracy(accuracyM) {
     if (typeof accuracyM !== 'number' || isNaN(accuracyM) || accuracyM <= 0) {
         return {
             label: 'Searching',
-            className: 'text-amber-500',
-            badgeBg: 'bg-amber-50 text-amber-700 border-amber-200'
+            className: 'text-amber-600 dark:text-amber-400',
+            badgeBg: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/70'
         };
     }
     if (accuracyM <= 15) {
         return {
             label: 'Optimal',
-            className: 'text-emerald-600',
-            badgeBg: 'bg-emerald-50 text-emerald-700 border-emerald-200'
+            className: 'text-emerald-600 dark:text-emerald-400',
+            badgeBg: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/70'
         };
     }
     if (accuracyM <= 50) {
         return {
             label: 'Good',
-            className: 'text-sky-600',
-            badgeBg: 'bg-sky-50 text-sky-700 border-sky-200'
+            className: 'text-sky-600 dark:text-sky-400',
+            badgeBg: 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-800/70'
         };
     }
     return {
         label: 'Weak',
-        className: 'text-amber-600',
-        badgeBg: 'bg-amber-50 text-amber-700 border-amber-200'
+        className: 'text-amber-600 dark:text-amber-400',
+        badgeBg: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/70'
     };
 }
 
